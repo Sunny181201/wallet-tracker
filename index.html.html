@@ -1,0 +1,57 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wallet Tracker</title>
+<style>
+:root{color-scheme:light;--bg:#f4f5fb;--ink:#171a33;--line:#c9cce0;--card:#fff;--in:#08713f;--out:#b3261e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10122a;--ink:#e9eaf8;--line:#383c63;--card:#1a1d3b;--in:#5fd39a;--out:#ff8f87}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:16px}
+input,select,button{font:inherit;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+#a{width:100%;box-sizing:border-box;margin:8px 0}.w{overflow-x:auto}table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:7px;text-align:left;white-space:nowrap}.in{color:var(--in)}.out{color:var(--out)}
+</style></head><body><main>
+<select id="lang" aria-label="Language"></select>
+<h1 id="title"></h1>
+<select id="chain" aria-label="Network"><option value="eth 1">Ethereum</option><option value="base 8453">Base</option><option value="polygon 137">Polygon</option></select>
+<input id="a" placeholder="0x...">
+<button id="go"></button> <button id="safe"></button>
+<p id="msg" role="status"></p><ul id="risk"></ul>
+<div class="w"><table id="sum"></table></div><div class="w"><table id="tx"></table></div>
+<p id="note"></p>
+</main><script>
+// title, track, safety, loading, error, bad address, token, in, out, net, time, type, from/to, no warnings, warnings, note
+const L={
+en:['English','Wallet Tracker','Track transfers','Safety check','Loading…','Could not load data.','Enter a valid 0x address.','Token','In','Out','Net','Date and time','Type','Other address','No warning found. This does not prove the wallet is safe or was never hacked.','Warnings:','Latest token transfers only (up to 200). Native coin (ETH/POL) not included. Blockchain data does not show location.'],
+es:['Español (España)','Rastreador de carteras','Ver transferencias','Revisar seguridad','Cargando…','No se han podido cargar los datos.','Introduce una dirección 0x válida.','Token','Entradas','Salidas','Neto','Fecha y hora','Tipo','Otra dirección','Sin avisos. Esto no demuestra que la cartera sea segura ni que nunca haya sido hackeada.','Avisos:','Solo las últimas transferencias de tokens (hasta 200). Sin la moneda nativa (ETH/POL). La cadena no muestra la ubicación.'],
+la:['Español (Latinoamérica)','Rastreador de billeteras','Ver transferencias','Revisar seguridad','Cargando…','No se pudieron cargar los datos.','Ingresa una dirección 0x válida.','Token','Entradas','Salidas','Neto','Fecha y hora','Tipo','Otra dirección','Sin alertas. Esto no prueba que la billetera sea segura o que nunca haya sido hackeada.','Alertas:','Solo las transferencias de tokens más recientes (hasta 200). Sin la moneda nativa (ETH/POL). La cadena no muestra la ubicación.'],
+zh:['中文','钱包追踪器','查询转账','安全检查','加载中…','无法加载数据。','请输入有效的 0x 地址。','代币','转入','转出','净额','日期和时间','类型','对方地址','未发现警告。这并不证明钱包安全或从未被盗。','警告：','仅显示最近的代币转账（最多 200 条），不含原生币（ETH/POL）。链上数据不显示地理位置。'],
+fr:['Français','Suivi de portefeuille','Voir les transferts','Vérifier la sécurité','Chargement…','Impossible de charger les données.','Saisissez une adresse 0x valide.','Jeton','Entrées','Sorties','Solde net','Date et heure','Type','Autre adresse','Aucune alerte. Cela ne prouve pas que le portefeuille est sûr ou n’a jamais été piraté.','Alertes :','Derniers transferts de jetons uniquement (200 maximum). Sans la monnaie native (ETH/POL). La blockchain n’indique pas le lieu.'],
+hi:['हिन्दी','वॉलेट ट्रैकर','ट्रांसफ़र देखें','सुरक्षा जाँच','लोड हो रहा है…','डेटा लोड नहीं हुआ।','सही 0x पता डालें।','टोकन','आए','गए','बाकी अंतर','तारीख और समय','प्रकार','दूसरा पता','कोई चेतावनी नहीं मिली। इससे साबित नहीं होता कि वॉलेट सुरक्षित है या कभी हैक नहीं हुआ।','चेतावनियाँ:','सिर्फ़ हाल के टोकन ट्रांसफ़र (200 तक)। ETH/POL शामिल नहीं। ब्लॉकचेन लोकेशन नहीं बताता।']};
+const $=id=>document.getElementById(id);let t=L.en.slice(1);
+for(const k in L)$('lang').add(new Option(L[k][0],k));
+$('lang').onchange=()=>{t=L[$('lang').value].slice(1);$('title').textContent=t[0];$('go').textContent=t[1];$('safe').textContent=t[2];$('note').textContent=t[15];clear()};
+const clear=()=>['msg','risk','sum','tx'].forEach(i=>$(i).textContent='');
+function row(table,cells,tag='td',cls){const r=table.insertRow();if(cls)r.className=cls;cells.forEach(c=>{const e=document.createElement(tag);e.textContent=c;r.append(e)})}
+function address(){const a=$('a').value.trim();clear();if(!/^0x[0-9a-fA-F]{40}$/.test(a)){$('msg').textContent=t[5];return}$('msg').textContent=t[3];return a.toLowerCase()}
+async function get(u){const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json()}
+$('go').onclick=async()=>{const a=address();if(!a)return;
+ try{const base=`https://${$('chain').value.split(' ')[0]}.blockscout.com/api/v2/addresses/${a}/token-transfers`;
+  let items=[],next=null;
+  for(let i=0;i<4;i++){const j=await get(base+(next?'?'+new URLSearchParams(next):''));items.push(...j.items);next=j.next_page_params;if(!next)break}
+  const sums={};row($('tx'),[t[10],t[11],t[6],t[7]+' / '+t[8],t[12]],'th');
+  for(const x of items){if(!x.total?.value)continue;
+   const v=Number(x.total.value)/10**Number(x.total.decimals||0),from=x.from.hash,to=x.to.hash,isIn=to.toLowerCase()===a,isOut=from.toLowerCase()===a;
+   const key=x.token.address_hash||x.token.address,name=`${x.token.symbol||'?'} (${String(key).slice(0,8)})`;
+   const s=sums[key]||=[name,0,0];if(isIn)s[1]+=v;if(isOut)s[2]+=v;
+   row($('tx'),[new Date(x.timestamp).toLocaleString(),isIn?t[7]:t[8],name,v.toLocaleString(),isIn?from:to],'td',isIn?'in':'out')}
+  row($('sum'),[t[6],t[7],t[8],t[9]],'th');
+  for(const [n,i,o] of Object.values(sums))row($('sum'),[n,i.toLocaleString(),o.toLocaleString(),(i-o).toLocaleString()]);
+  $('msg').textContent='';
+ }catch(e){clear();$('msg').textContent=t[4]}};
+$('safe').onclick=async()=>{const a=address();if(!a)return;
+ try{const j=await get(`https://api.gopluslabs.io/api/v1/address_security/${a}?chain_id=${$('chain').value.split(' ')[1]}`);
+  if(j.code!==1)throw Error();
+  const bad=Object.entries(j.result).filter(([k,v])=>k!=='contract_address'&&Number(v)>0);
+  $('msg').textContent=bad.length?t[14]:t[13];
+  bad.forEach(([k])=>{const li=document.createElement('li');li.textContent=k.replaceAll('_',' ');$('risk').append(li)});
+ }catch(e){$('msg').textContent=t[4]}};
+$('lang').onchange();
+</script></body></html>

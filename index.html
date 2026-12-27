@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wallet Tracker</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wallet Tracker</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%234b4fd1%22/%3E%3Cpath%20d%3D%22M12%2020h36a4%204%200%200%201%204%204v22a4%204%200%200%201-4%204H16a4%204%200%200%201-4-4Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M18%2042l8-8%206%205%2010-11%22%20fill%3D%22none%22%20stroke%3D%22%234b4fd1%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M12%2020l30-8v8%22%20fill%3D%22%23c7c9ff%22/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light;--bg:#f4f5fb;--ink:#171a33;--line:#c9cce0;--card:#fff;--in:#08713f;--out:#b3261e}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10122a;--ink:#e9eaf8;--line:#383c63;--card:#1a1d3b;--in:#5fd39a;--out:#ff8f87}}
@@ -9,13 +9,15 @@ input,select,button{font:inherit;padding:9px;border:1px solid var(--line);border
 td,th{border-bottom:1px solid var(--line);padding:7px;text-align:left;white-space:nowrap}.in{color:var(--in)}.out{color:var(--out)}
 </style></head><body><main>
 <select id="lang" aria-label="Language"></select>
-<h1 id="title"></h1>
+<div style="display:flex;align-items:center;gap:12px;margin-top:14px"><span aria-hidden="true" style="line-height:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" rx="14" fill="#4b4fd1"/><path d="M12 20h36a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4Z" fill="#fff"/><path d="M18 42l8-8 6 5 10-11" fill="none" stroke="#4b4fd1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 20l30-8v8" fill="#c7c9ff"/></svg></span><h1 id="title" style="margin:0"></h1></div>
+<p></p>
 <select id="chain" aria-label="Network"><option value="eth 1">Ethereum</option><option value="base 8453">Base</option><option value="polygon 137">Polygon</option></select>
 <input id="a" placeholder="0x...">
 <button id="go"></button> <button id="safe"></button>
 <p id="msg" role="status"></p><ul id="risk"></ul>
 <div class="w"><table id="sum"></table></div><div class="w"><table id="tx"></table></div>
 <p id="note"></p>
+<section><h2>Support this project (optional)</h2><p><span aria-hidden="true" style="display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#0b6e53;color:#fff;font-size:11px;font-weight:700;margin-right:8px;vertical-align:middle">USDT</span><b>USDT (BEP20)</b><br><code style="word-break:break-all">0xd1c7345e2d91d50a89a92fecc579c917d79eecd3</code> <button class="copy" data-a="0xd1c7345e2d91d50a89a92fecc579c917d79eecd3">Copy</button></p><p><span aria-hidden="true" style="display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#0b6e53;color:#fff;font-size:11px;font-weight:700;margin-right:8px;vertical-align:middle">USDT</span><b>USDT (TRC20)</b><br><code style="word-break:break-all">TCN2Nkn6ARXx185vuYuw79w6WBpUREtGsA</code> <button class="copy" data-a="TCN2Nkn6ARXx185vuYuw79w6WBpUREtGsA">Copy</button></p><p><span aria-hidden="true" style="display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#9a5300;color:#fff;font-size:11px;font-weight:700;margin-right:8px;vertical-align:middle">BTC</span><b>BTC (Bitcoin)</b><br><code style="word-break:break-all">1PKTj5otDc11c5CriJ65Dq1h2oYs7eQtRq</code> <button class="copy" data-a="1PKTj5otDc11c5CriJ65Dq1h2oYs7eQtRq">Copy</button></p><p>Send only the listed coin on the listed network.</p></section>
 </main><script>
 // title, track, safety, loading, error, bad address, token, in, out, net, time, type, from/to, no warnings, warnings, note
 const L={
@@ -54,4 +56,5 @@ $('safe').onclick=async()=>{const a=address();if(!a)return;
   bad.forEach(([k])=>{const li=document.createElement('li');li.textContent=k.replaceAll('_',' ');$('risk').append(li)});
  }catch(e){$('msg').textContent=t[4]}};
 $('lang').onchange();
+document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(b.dataset.a).then(()=>b.textContent='Copied',()=>b.textContent='Select and copy'));
 </script></body></html>
